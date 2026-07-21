@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Windows 11で時刻を1時間おきに自動同期する</title>
+
+  <style>
+    body {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #24292f;
+      background-color: #ffffff;
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        "Noto Sans JP",
+        sans-serif;
+      line-height: 1.8;
+    }
+
+    h1,
+    h2 {
+      padding-bottom: 0.3em;
+      border-bottom: 1px solid #d0d7de;
+    }
+
+    h1 {
+      font-size: 2em;
+    }
+
+    h2 {
+      margin-top: 2em;
+      font-size: 1.4em;
+    }
+
+    code {
+      padding: 0.2em 0.4em;
+      border-radius: 6px;
+      background-color: #eff1f3;
+      font-family: Consolas, Monaco, monospace;
+    }
+
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      border-radius: 6px;
+      color: #f0f6fc;
+      background-color: #161b22;
+    }
+
+    pre code {
+      padding: 0;
+      color: inherit;
+      background-color: transparent;
+    }
+
+    .notice {
+      margin: 20px 0;
+      padding: 16px;
+      border-left: 5px solid #0969da;
+      border-radius: 4px;
+      background-color: #ddf4ff;
+    }
+
+    .warning {
+      margin: 20px 0;
+      padding: 16px;
+      border-left: 5px solid #bf8700;
+      border-radius: 4px;
+      background-color: #fff8c5;
+    }
+
+    a {
+      color: #0969da;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #d0d7de;
+      color: #57606a;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Windows 11で時刻を1時間おきに自動同期する</h1>
+
+    <p>
+      Windows標準の時刻同期を、タスクスケジューラから
+      <strong>1時間おきに自動実行するための備忘録</strong>です。
+    </p>
+
+    <div class="notice">
+      この設定により、Windowsの設定画面から毎回
+      「今すぐ同期」ボタンを押す必要がなくなります。
+    </div>
+
+    <h2>設定方法</h2>
+
+    <ol>
+      <li>Windowsのスタートボタンを右クリックします。</li>
+      <li>「ターミナル（管理者）」を開きます。</li>
+      <li>以下のコマンドを貼り付けて、Enterキーを押します。</li>
+    </ol>
+
+    <pre><code>schtasks /create /tn "1時間ごとの時刻同期" /tr "w32tm.exe /resync" /sc hourly /mo 1 /ru SYSTEM /rl HIGHEST /f</code></pre>
+
+    <p>
+      これで、Windowsのシステムアカウントにより、
+      <strong>1時間おきに時刻同期</strong>が実行されます。
+    </p>
+
+    <p>
+      サブPCにも設定する場合は、サブPC側でも同じコマンドを
+      管理者ターミナルから実行します。
+    </p>
+
+    <h2>今すぐ時刻を同期する</h2>
+
+    <p>
+      設定後、その場ですぐに時刻同期を試す場合は、
+      管理者ターミナルで以下を実行します。
+    </p>
+
+    <pre><code>w32tm /resync</code></pre>
+
+    <h2>現在の同期状態を確認する</h2>
+
+    <p>
+      現在使用している時刻同期元や、最終同期時刻などを確認できます。
+    </p>
+
+    <pre><code>w32tm /query /status</code></pre>
+
+    <h2>登録したタスクを確認する</h2>
+
+    <p>
+      1時間おきの自動同期タスクが登録されているか確認します。
+    </p>
+
+    <pre><code>schtasks /query /tn "1時間ごとの時刻同期"</code></pre>
+
+    <h2>設定したタスクを削除する</h2>
+
+    <p>
+      1時間おきの自動同期が不要になった場合は、
+      管理者ターミナルで以下を実行します。
+    </p>
+
+    <pre><code>schtasks /delete /tn "1時間ごとの時刻同期" /f</code></pre>
+
+    <h2>スリープ中にも実行したい場合</h2>
+
+    <ol>
+      <li>スタートメニューで「タスク スケジューラ」を検索します。</li>
+      <li>タスク スケジューラを起動します。</li>
+      <li>「タスク スケジューラ ライブラリ」を開きます。</li>
+      <li>「1時間ごとの時刻同期」をダブルクリックします。</li>
+      <li>「条件」タブを開きます。</li>
+      <li>
+        「タスクを実行するためにスリープを解除する」を有効にします。
+      </li>
+    </ol>
+
+    <div class="warning">
+      PCが完全にシャットダウンしている場合は同期できません。
+      次回PCを起動してから、タスクが実行されます。
+    </div>
+
+    <h2>注意事項</h2>
+
+    <ul>
+      <li>
+        Windowsの「時刻を自動的に設定する」は、オンのままで問題ありません。
+      </li>
+      <li>
+        コマンドは管理者権限のターミナルから実行してください。
+      </li>
+      <li>
+        インターネットに接続されていない場合は、時刻同期に失敗することがあります。
+      </li>
+      <li>
+        PCがシャットダウンしている間は、タスクを実行できません。
+      </li>
+      <li>
+        会社・学校の管理PCでは、組織のポリシーが優先される場合があります。
+      </li>
+    </ul>
+
+    <h2>GitHubで公開する際の注意</h2>
+
+    <p>
+      今回使用するコマンドには、パスワードやアクセストークンなどの
+      機密情報は含まれていません。そのため、基本的には公開リポジトリでも
+      問題ありません。
+    </p>
+
+    <p>
+      スクリーンショットを掲載する場合は、以下の情報が写り込んでいないか
+      確認してください。
+    </p>
+
+    <ul>
+      <li>Windowsのユーザー名</li>
+      <li>PC名</li>
+      <li>メールアドレス</li>
+      <li>会社名・学校名</li>
+      <li>IPアドレス</li>
+      <li>社内サーバー名</li>
+      <li>そのほかの個人情報や機密情報</li>
+    </ul>
+
+    <h2>参考資料</h2>
+
+    <ul>
+      <li>
+        <a
+          href="https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Microsoft Learn - Windows Time Service Tools and Settings
+        </a>
+      </li>
+    </ul>
+  </main>
+
+  <footer>
+    <p>
+      Repository:
+      <strong>windows-hourly-time-sync</strong>
+    </p>
+  </footer>
+</body>
+</html>
